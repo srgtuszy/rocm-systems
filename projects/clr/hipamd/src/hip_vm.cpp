@@ -288,6 +288,18 @@ hipError_t hipMemGetAllocationGranularity(size_t* granularity, const hipMemAlloc
     *granularity = dev_info.virtualMemAllocGranularityRecommended_;
   }
 
+  if (!useHostDevice) {
+    const char* env_granularity = getenv("HIP_VMM_GRANULARITY");
+    if (env_granularity != nullptr) {
+      size_t val = strtoul(env_granularity, nullptr, 10);
+      if (val > 0) {
+        *granularity = val;
+      }
+    } else {
+      *granularity = 2 * 1024 * 1024; // Force 2MB alignment for device allocations
+    }
+  }
+
   HIP_RETURN(hipSuccess);
 }
 
